@@ -1,0 +1,10 @@
+# NASA data files: download them, do not commit them
+data/raw/*
+!data/raw/.gitkeep
+
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.env
