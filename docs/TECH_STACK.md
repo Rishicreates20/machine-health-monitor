@@ -26,7 +26,7 @@ machine-health-monitor/
 ├── models/               # anomaly.py, forecast.py, rul_model.py
 ├── dags/                 # machine_health_dag.py
 ├── sql/                  # schema.sql
-├── dashboard/            # .pbix file + screenshots + PDF
+├── dashboard/            # MachineHealth.pbip (Power BI project)
 ├── tests/                # pytest tests
 ├── notebooks/            # exploration only
 ├── docs/                 # PRD.md, DESIGN.md, TECH_STACK.md

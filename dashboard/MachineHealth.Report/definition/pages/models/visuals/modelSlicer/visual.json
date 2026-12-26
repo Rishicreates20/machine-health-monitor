@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "modelSlicer",
   "position": {
-    "x": 540,
+    "x": 600,
     "y": 88,
     "z": 17000,
-    "width": 716,
+    "width": 656,
     "height": 92,
     "tabOrder": 17000
   },
