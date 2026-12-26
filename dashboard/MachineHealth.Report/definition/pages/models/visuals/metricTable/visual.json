@@ -5,7 +5,7 @@
     "x": 24,
     "y": 512,
     "z": 19000,
-    "width": 500,
+    "width": 560,
     "height": 184,
     "tabOrder": 19000
   },
@@ -146,7 +146,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "125D"
+                  "Value": "130D"
                 }
               }
             }
@@ -160,7 +160,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "200D"
+                  "Value": "240D"
                 }
               }
             }
@@ -174,7 +174,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "80D"
+                  "Value": "88D"
                 }
               }
             }
@@ -188,7 +188,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "75D"
+                  "Value": "80D"
                 }
               }
             }

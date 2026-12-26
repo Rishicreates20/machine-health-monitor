@@ -26,15 +26,18 @@ and 13,096 test readings, from 100 engines each.
 
 | Model | Validation RMSE | Test RMSE | Test MAE |
 | :--- | ---: | ---: | ---: |
-| **XGBoost** (selected) | **16.86** | **18.84** | 14.09 |
+| **XGBoost** (selected) | **16.85** | **18.56** | 13.91 |
 | Random Forest | 17.90 | 19.12 | 14.03 |
 | Linear Regression (baseline) | 18.12 | 19.05 | 15.19 |
 
 ![Test RMSE per model, and predicted against true cycles left](docs/images/model-results.png)
 
 - XGBoost won on validation, so the dashboard uses it. On the 100 test engines
-  its lead over plain linear regression is only 0.2 cycles, which is too small
+  its lead over plain linear regression is only 0.5 cycles, which is too small
   to call a real difference.
+- XGBoost's numbers depend slightly on the machine: the same code and library
+  version scored 18.84 on Linux and 18.56 on Windows. The table is the Windows
+  run. The other two models scored the same on both.
 - 25 test engines truly had fewer than 30 cycles left. XGBoost rated 18 of them
   Critical and the other 7 Warning. It rated none of them Healthy.
 - Validation RMSE covers every cycle of held-out training engines, against the
@@ -76,6 +79,22 @@ they should hold 95% of the readings and hold about 82%. The last cycles before
 failure are the hardest case, because wear speeds up.
 
 ![Readings, flags and forecast for sensor 11 of test engine 34](docs/images/engine-forecast.png)
+
+## Dashboard
+
+The Power BI report reads the results straight from PostgreSQL.
+
+**Fleet overview:** every engine, ranked by predicted cycles left.
+
+![Fleet overview page](docs/images/dashboard-fleet.png)
+
+**Engine detail:** one sensor of one engine, with its flags and forecast.
+
+![Engine detail page](docs/images/dashboard-engine.png)
+
+**Model performance:** the three models compared.
+
+![Model performance page](docs/images/dashboard-models.png)
 
 ## Set up (Windows, PowerShell)
 

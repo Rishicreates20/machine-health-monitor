@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "scatter",
   "position": {
-    "x": 540,
+    "x": 600,
     "y": 196,
     "z": 20000,
-    "width": 716,
+    "width": 656,
     "height": 500,
     "tabOrder": 20000
   },
