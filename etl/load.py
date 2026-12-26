@@ -16,6 +16,11 @@ def get_db():
     return create_engine(url)
 
 
+def create_tables(connection):
+    """Create any table or view that does not exist yet."""
+    connection.execute(text(SCHEMA_FILE.read_text(encoding="utf-8")))
+
+
 def load(readings, true_rul, db):
     """Replace the FD001 rows in PostgreSQL. Safe to run again and again.
 
@@ -24,7 +29,7 @@ def load(readings, true_rul, db):
     is undone and the previous data is still there.
     """
     with db.begin() as connection:
-        connection.execute(text(SCHEMA_FILE.read_text(encoding="utf-8")))
+        create_tables(connection)
         connection.execute(text("DELETE FROM engine_readings"))
         connection.execute(text("DELETE FROM test_rul"))
         readings.to_sql(

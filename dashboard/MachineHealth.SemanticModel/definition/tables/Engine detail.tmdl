@@ -1,0 +1,98 @@
+table 'Engine detail'
+	lineageTag: 8ff00da7-fb9c-53b5-a96d-c718693fc2ce
+
+	measure Reading = AVERAGE('Engine detail'[Reading value])
+		formatString: 0.00
+		lineageTag: c48b6aa2-1fa2-5c54-9de1-7bd0ba9d2607
+
+	measure Anomaly = AVERAGE('Engine detail'[Anomaly value])
+		formatString: 0.00
+		lineageTag: b10086c9-b327-5bf1-9874-60b5b339bb71
+
+	measure Forecast = AVERAGE('Engine detail'[Forecast value])
+		formatString: 0.00
+		lineageTag: 27ac493e-e5b5-5652-b45f-bafd8bcb8022
+
+	measure 'Forecast low' = AVERAGE('Engine detail'[Lower value])
+		formatString: 0.00
+		lineageTag: 136fa831-6b12-5dd6-8512-bbabc82c097e
+
+	measure 'Forecast high' = AVERAGE('Engine detail'[Upper value])
+		formatString: 0.00
+		lineageTag: d3a83fea-3ba6-5800-9dbc-4ecb15451b5f
+
+	measure 'Flagged readings' = COUNT('Engine detail'[Anomaly value]) + 0
+		formatString: 0
+		lineageTag: 694c38de-d547-5ff6-ba46-b6c299511b1f
+
+	column Engine
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6923f850-ebd4-5eb0-a2fb-d7e8642e3d57
+		summarizeBy: none
+		sourceColumn: Engine
+
+	column Sensor
+		dataType: string
+		lineageTag: 4d2b2204-ec44-5647-841f-133995d7618b
+		summarizeBy: none
+		sourceColumn: Sensor
+
+	column Cycle
+		dataType: int64
+		formatString: 0
+		lineageTag: e7f1eb7e-15f4-57cf-8bc3-b953a64d2f0e
+		summarizeBy: none
+		sourceColumn: Cycle
+
+	column 'Reading value'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: c0d4633e-ddba-57a3-91e1-9b4f30a18ee8
+		summarizeBy: none
+		sourceColumn: Reading value
+
+	column 'Anomaly value'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: aedaab47-16f2-591a-ad1b-131d230af4e6
+		summarizeBy: none
+		sourceColumn: Anomaly value
+
+	column 'Forecast value'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 6bc1a614-3224-591d-9ba4-fc9597340b51
+		summarizeBy: none
+		sourceColumn: Forecast value
+
+	column 'Lower value'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 15005a8f-5190-5471-8404-d47c31be1ec5
+		summarizeBy: none
+		sourceColumn: Lower value
+
+	column 'Upper value'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: d0beecb5-f5fa-55b9-bd91-b8e4534fa902
+		summarizeBy: none
+		sourceColumn: Upper value
+
+	partition 'Engine detail' = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema = "public", Item = "engine_detail"]}[Data],
+				    Renamed = Table.RenameColumns(View, {{"engine_id", "Engine"}, {"sensor", "Sensor"}, {"cycle", "Cycle"}, {"reading", "Reading value"}, {"anomaly_reading", "Anomaly value"}, {"forecast", "Forecast value"}, {"lower", "Lower value"}, {"upper", "Upper value"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Engine", Int64.Type}, {"Sensor", type text}, {"Cycle", Int64.Type}, {"Reading value", type number}, {"Anomaly value", type number}, {"Forecast value", type number}, {"Lower value", type number}, {"Upper value", type number}})
+				in
+				    Typed

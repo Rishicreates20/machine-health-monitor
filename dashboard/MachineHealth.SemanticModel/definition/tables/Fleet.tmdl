@@ -1,0 +1,86 @@
+table Fleet
+	lineageTag: f92bbd18-3ac0-54e0-9087-0a85d0c574b4
+
+	measure Engines = COUNTROWS(Fleet)
+		formatString: 0
+		lineageTag: f5711b63-9604-5d6d-8fe4-0579bd0386ab
+
+	measure 'Critical engines' = COALESCE(CALCULATE([Engines], Fleet[Risk band] = "Critical"), 0)
+		formatString: 0
+		lineageTag: a340fba0-caf8-5959-b681-9dfbfc78ec25
+
+	measure 'Warning engines' = COALESCE(CALCULATE([Engines], Fleet[Risk band] = "Warning"), 0)
+		formatString: 0
+		lineageTag: 60b684b7-0dd7-538e-9647-caf2d7d35d53
+
+	measure 'Healthy engines' = COALESCE(CALCULATE([Engines], Fleet[Risk band] = "Healthy"), 0)
+		formatString: 0
+		lineageTag: fb3364c1-8eab-5455-9c82-44349ac30280
+
+	measure 'Cycles left' = AVERAGE(Fleet[Predicted cycles left])
+		formatString: 0.0
+		lineageTag: 2d575744-de8a-59b6-8966-5ab534e134c0
+
+	measure 'Engine risk band' = SELECTEDVALUE(Fleet[Risk band], "Pick one engine")
+		lineageTag: b54a6b3f-a2c9-5a5f-bd92-c7d210b0529f
+
+	column Engine
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 34820e26-410a-5405-bb4f-9ffd269f0d21
+		summarizeBy: none
+		sourceColumn: Engine
+
+	column 'Last cycle'
+		dataType: int64
+		formatString: 0
+		lineageTag: fdc1ba8b-da86-515c-9c06-b82dbf392243
+		summarizeBy: none
+		sourceColumn: Last cycle
+
+	column 'Predicted cycles left'
+		dataType: double
+		formatString: 0.0
+		lineageTag: fd2b6f59-f6b1-541b-9de7-0fadccc89b39
+		summarizeBy: none
+		sourceColumn: Predicted cycles left
+
+	column 'Risk band'
+		dataType: string
+		lineageTag: 67c681e5-c452-514e-9b9a-11f0d3cc8033
+		summarizeBy: none
+		sourceColumn: Risk band
+		sortByColumn: 'Risk order'
+
+	column 'Risk order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 27f421d7-8d71-5001-8082-774e0ed623a2
+		summarizeBy: none
+		sourceColumn: Risk order
+
+	column Model
+		dataType: string
+		lineageTag: 4fdbc00e-4508-53d9-a2a9-12bcb9d49a6c
+		summarizeBy: none
+		sourceColumn: Model
+
+	column 'Run date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 2732de54-c21e-50c0-ba78-ed4395e97794
+		summarizeBy: none
+		sourceColumn: Run date
+
+	partition Fleet = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema = "public", Item = "fleet_overview"]}[Data],
+				    Renamed = Table.RenameColumns(View, {{"engine_id", "Engine"}, {"last_cycle", "Last cycle"}, {"predicted_rul", "Predicted cycles left"}, {"risk_band", "Risk band"}, {"risk_order", "Risk order"}, {"model", "Model"}, {"run_date", "Run date"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Engine", Int64.Type}, {"Last cycle", Int64.Type}, {"Predicted cycles left", type number}, {"Risk band", type text}, {"Risk order", Int64.Type}, {"Model", type text}, {"Run date", type date}})
+				in
+				    Typed

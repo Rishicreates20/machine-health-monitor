@@ -40,8 +40,10 @@ CREATE TABLE IF NOT EXISTS test_rul (
     true_rul    INTEGER NOT NULL
 );
 
--- The tables below are filled by the models on Days 4 and 5.
+-- The tables below are filled by the scripts in models/.
 
+-- One row per flag. For the Isolation Forest `sensor` is 'all', because it
+-- judges all sensors of a cycle together.
 CREATE TABLE IF NOT EXISTS anomalies (
     split       VARCHAR(5) NOT NULL CHECK (split IN ('train', 'test')),
     engine_id   INTEGER NOT NULL,
@@ -49,8 +51,12 @@ CREATE TABLE IF NOT EXISTS anomalies (
     sensor      VARCHAR(20) NOT NULL,
     score       DOUBLE PRECISION NOT NULL,
     method      VARCHAR(10) NOT NULL CHECK (method IN ('zscore', 'iforest')),
+    -- TRUE when both methods flagged this engine at this cycle
+    both_methods BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (split, engine_id, cycle, sensor, method)
 );
+-- For databases created before both_methods existed.
+ALTER TABLE anomalies ADD COLUMN IF NOT EXISTS both_methods BOOLEAN NOT NULL DEFAULT FALSE;
 
 CREATE TABLE IF NOT EXISTS sensor_forecasts (
     split       VARCHAR(5) NOT NULL CHECK (split IN ('train', 'test')),
@@ -74,3 +80,66 @@ CREATE TABLE IF NOT EXISTS rul_predictions (
     run_date       DATE NOT NULL,
     PRIMARY KEY (engine_id, model, run_date)
 );
+
+-- How each model scored. Settings are chosen on validation_rmse (training
+-- engines only); the test scores are only reported.
+CREATE TABLE IF NOT EXISTS model_metrics (
+    model            VARCHAR(50) NOT NULL,
+    run_date         DATE NOT NULL,
+    settings         VARCHAR(100) NOT NULL,
+    validation_rmse  DOUBLE PRECISION NOT NULL,
+    test_rmse        DOUBLE PRECISION NOT NULL,
+    test_mae         DOUBLE PRECISION NOT NULL,
+    is_selected      BOOLEAN NOT NULL,  -- the model the fleet page shows
+    PRIMARY KEY (model, run_date)
+);
+
+-- Views for Power BI, so the dashboard needs no logic of its own.
+
+-- Every model's predictions from the newest run.
+CREATE OR REPLACE VIEW latest_predictions AS
+SELECT p.engine_id, p.model, p.predicted_rul, p.true_rul, p.risk_band,
+       p.predicted_rul - p.true_rul AS error, m.is_selected, p.run_date
+FROM rul_predictions p
+JOIN model_metrics m USING (model, run_date)
+WHERE p.run_date = (SELECT MAX(run_date) FROM model_metrics);
+
+-- One row per test engine, from the selected model.
+CREATE OR REPLACE VIEW fleet_overview AS
+SELECT p.engine_id, r.last_cycle, p.predicted_rul, p.risk_band,
+       CASE p.risk_band WHEN 'Critical' THEN 1 WHEN 'Warning' THEN 2 ELSE 3 END
+           AS risk_order,
+       p.model, p.run_date
+FROM latest_predictions p
+JOIN (SELECT engine_id, MAX(cycle) AS last_cycle
+      FROM engine_readings WHERE split = 'test' GROUP BY engine_id) r
+    USING (engine_id)
+WHERE p.is_selected;
+
+-- One row per model, from the newest run.
+CREATE OR REPLACE VIEW latest_metrics AS
+SELECT model, settings, validation_rmse, test_rmse, test_mae, is_selected, run_date
+FROM model_metrics
+WHERE run_date = (SELECT MAX(run_date) FROM model_metrics);
+
+-- Test engines, one row per engine, sensor and cycle. Past
+-- cycles have a reading (and anomaly_reading where a z-score flag was raised);
+-- the 20 future cycles have the forecast and its interval.
+CREATE OR REPLACE VIEW engine_detail AS
+SELECT r.engine_id, s.sensor, r.cycle, s.reading,
+       CASE WHEN a.engine_id IS NOT NULL THEN s.reading END AS anomaly_reading,
+       NULL::DOUBLE PRECISION AS forecast,
+       NULL::DOUBLE PRECISION AS lower,
+       NULL::DOUBLE PRECISION AS upper
+FROM engine_readings r
+CROSS JOIN LATERAL jsonb_each_text(to_jsonb(r)) AS j(sensor, value)
+CROSS JOIN LATERAL (SELECT j.sensor, j.value::DOUBLE PRECISION AS reading
+                    WHERE j.sensor LIKE 'sensor%') s
+LEFT JOIN anomalies a
+    ON a.split = r.split AND a.engine_id = r.engine_id AND a.cycle = r.cycle
+   AND a.sensor = s.sensor AND a.method = 'zscore'
+WHERE r.split = 'test'
+UNION ALL
+SELECT engine_id, sensor, cycle, NULL, NULL, forecast, lower, upper
+FROM sensor_forecasts
+WHERE split = 'test';

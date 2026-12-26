@@ -37,7 +37,7 @@ def transform_true_rul(raw_true_rul):
     return pd.DataFrame(
         {
             "engine_id": range(1, len(raw_true_rul) + 1),
-            "true_rul": raw_true_rul[0],
+            "true_rul": raw_true_rul.iloc[:, 0],
         }
     )
 

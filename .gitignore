@@ -8,3 +8,6 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 .env
+
+# Power BI Desktop's own local files, which include a copy of the data
+**/.pbi/

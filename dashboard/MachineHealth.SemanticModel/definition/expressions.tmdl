@@ -1,0 +1,8 @@
+/// Address of PostgreSQL
+expression Server = "localhost:5432" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 84b5e6c8-fbf5-52d7-b57e-6bb69cc2ebbd
+
+/// Database name
+expression Database = "machine_health" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: f2f65ce5-7510-5ab6-85d6-c5ed61c75709
+
