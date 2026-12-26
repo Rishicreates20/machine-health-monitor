@@ -21,6 +21,10 @@ x-airflow-common: &airflow-common
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
     PYTHONPATH: /opt/airflow/project
+    # Without these two, the model libraries' threads spin while they wait for
+    # each other. On a busy PC that can make a 2-minute task take 40.
+    OMP_WAIT_POLICY: PASSIVE
+    OPENBLAS_NUM_THREADS: "1"
     DATABASE_URL: postgresql+psycopg2://postgres:${MACHINE_HEALTH_DB_PASSWORD:?Copy .env.example to .env and fill it in}@host.docker.internal:5432/machine_health
   volumes:
     - ./dags:/opt/airflow/dags:ro
