@@ -121,7 +121,8 @@ Airflow runs in Docker Desktop (with WSL2) and writes to the PostgreSQL on your
 PC.
 
 1. Copy `.env.example` to `.env` and fill in the two values.
-2. Start it. The first start downloads about 1 GB or more and takes a while:
+2. Start it. The first start builds an image of about 3.5 GB, so it takes
+   a while:
 
    ```powershell
    docker compose up -d --build
