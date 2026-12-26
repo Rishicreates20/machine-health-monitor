@@ -1,11 +1,11 @@
 table Predictions
 	lineageTag: 320ab2a2-54c4-5943-8433-9789297c8353
 
-	measure 'Predicted RUL' = AVERAGE(Predictions[Predicted value])
+	measure 'Predicted RUL' = AVERAGE('Predictions'[Predicted value])
 		formatString: 0.0
 		lineageTag: 6ddffba4-50af-5264-b11c-0377c732c362
 
-	measure 'True RUL' = AVERAGE(Predictions[True value])
+	measure 'True RUL' = AVERAGE('Predictions'[True value])
 		formatString: 0
 		lineageTag: 1152ace7-add1-5130-b988-3d208390fca2
 

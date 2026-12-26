@@ -101,6 +101,13 @@
                   "Value": "'True cycles left'"
                 }
               }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
             }
           }
         }
@@ -133,6 +140,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'Predicted cycles left'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
                 }
               }
             }

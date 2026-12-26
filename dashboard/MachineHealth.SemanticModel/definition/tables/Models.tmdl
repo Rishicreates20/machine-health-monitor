@@ -1,19 +1,19 @@
 table Models
 	lineageTag: 9f522fd6-c267-5139-97f3-6770513e05eb
 
-	measure 'Validation RMSE' = AVERAGE(Models[Validation RMSE value])
+	measure 'Validation RMSE' = AVERAGE('Models'[Validation RMSE value])
 		formatString: 0.00
 		lineageTag: 8e6179b4-715f-5077-89de-c86da55a319b
 
-	measure 'Test RMSE' = AVERAGE(Models[Test RMSE value])
+	measure 'Test RMSE' = AVERAGE('Models'[Test RMSE value])
 		formatString: 0.00
 		lineageTag: dec82b4d-0e1f-5780-b956-1c88a75f7b49
 
-	measure 'Test MAE' = AVERAGE(Models[Test MAE value])
+	measure 'Test MAE' = AVERAGE('Models'[Test MAE value])
 		formatString: 0.00
 		lineageTag: 3069e49d-5d47-5501-9fa8-cc83938488f2
 
-	measure 'Selected model' = CALCULATE(SELECTEDVALUE(Models[Model]), Models[Selected] = TRUE())
+	measure 'Selected model' = CALCULATE(SELECTEDVALUE('Models'[Model]), 'Models'[Selected] = TRUE())
 		lineageTag: da43c6e6-0edb-5282-8aa6-b5278c8e6915
 
 	column Model

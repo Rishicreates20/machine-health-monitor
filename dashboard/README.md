@@ -3,10 +3,6 @@
 `MachineHealth.pbip` is a Power BI project: the same thing as a `.pbix`, saved
 as text files so that Git can track it. It holds no data until you refresh it.
 
-> These files were written as code. They pass Microsoft's published file
-> schemas and the data model loads in Microsoft's own library, but the report
-> has not been opened in Power BI Desktop yet.
-
 ## Open it
 
 1. Run the pipeline once, so the tables are filled.

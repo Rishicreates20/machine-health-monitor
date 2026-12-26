@@ -3,10 +3,10 @@
   "name": "engineHeading",
   "position": {
     "x": 24,
-    "y": 12,
+    "y": 2,
     "z": 8000,
     "width": 1232,
-    "height": 64,
+    "height": 84,
     "tabOrder": 8000
   },
   "visual": {
@@ -33,7 +33,7 @@
                   {
                     "value": "Pick an engine and a sensor. Sensors 4, 11 and 12 also have a 20-cycle forecast with a 95% interval.",
                     "textStyle": {
-                      "fontSize": "11pt",
+                      "fontSize": "12pt",
                       "color": "#666666"
                     }
                   }
