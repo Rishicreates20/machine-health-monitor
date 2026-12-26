@@ -1,27 +1,27 @@
 table Fleet
 	lineageTag: f92bbd18-3ac0-54e0-9087-0a85d0c574b4
 
-	measure Engines = COUNTROWS(Fleet)
+	measure Engines = COUNTROWS('Fleet')
 		formatString: 0
 		lineageTag: f5711b63-9604-5d6d-8fe4-0579bd0386ab
 
-	measure 'Critical engines' = COALESCE(CALCULATE([Engines], Fleet[Risk band] = "Critical"), 0)
+	measure 'Critical engines' = COALESCE(CALCULATE([Engines], 'Fleet'[Risk band] = "Critical"), 0)
 		formatString: 0
 		lineageTag: a340fba0-caf8-5959-b681-9dfbfc78ec25
 
-	measure 'Warning engines' = COALESCE(CALCULATE([Engines], Fleet[Risk band] = "Warning"), 0)
+	measure 'Warning engines' = COALESCE(CALCULATE([Engines], 'Fleet'[Risk band] = "Warning"), 0)
 		formatString: 0
 		lineageTag: 60b684b7-0dd7-538e-9647-caf2d7d35d53
 
-	measure 'Healthy engines' = COALESCE(CALCULATE([Engines], Fleet[Risk band] = "Healthy"), 0)
+	measure 'Healthy engines' = COALESCE(CALCULATE([Engines], 'Fleet'[Risk band] = "Healthy"), 0)
 		formatString: 0
 		lineageTag: fb3364c1-8eab-5455-9c82-44349ac30280
 
-	measure 'Cycles left' = AVERAGE(Fleet[Predicted cycles left])
+	measure 'Cycles left' = AVERAGE('Fleet'[Predicted cycles left])
 		formatString: 0.0
 		lineageTag: 2d575744-de8a-59b6-8966-5ab534e134c0
 
-	measure 'Engine risk band' = SELECTEDVALUE(Fleet[Risk band], "Pick one engine")
+	measure 'Engine risk band' = SELECTEDVALUE('Fleet'[Risk band], "Pick one engine")
 		lineageTag: b54a6b3f-a2c9-5a5f-bd92-c7d210b0529f
 
 	column Engine

@@ -3,10 +3,10 @@
   "name": "modelsHeading",
   "position": {
     "x": 24,
-    "y": 12,
+    "y": 2,
     "z": 15000,
     "width": 1232,
-    "height": 64,
+    "height": 84,
     "tabOrder": 15000
   },
   "visual": {
@@ -33,7 +33,7 @@
                   {
                     "value": "Settings were chosen on training engines only. Test RMSE uses the 100 true RUL values; lower is better.",
                     "textStyle": {
-                      "fontSize": "11pt",
+                      "fontSize": "12pt",
                       "color": "#666666"
                     }
                   }
