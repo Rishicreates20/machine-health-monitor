@@ -1,0 +1,108 @@
+# Airflow for the Machine Health Monitor. For local use only.
+#
+# Based on the official Airflow 3.4.1 docker-compose.yaml, made smaller: the
+# LocalExecutor runs tasks inside the scheduler, so Redis and the Celery worker
+# are gone, and so is the triggerer, which this DAG does not use.
+#
+# The `airflow-db` container only holds Airflow's own records. The project's
+# data goes to the PostgreSQL on your PC, through host.docker.internal.
+
+x-airflow-common: &airflow-common
+  build: .
+  image: machine-health-airflow
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@airflow-db/airflow
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-apiserver:8080/execution/
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:?Copy .env.example to .env and fill it in}
+    AIRFLOW__API_AUTH__JWT_ISSUER: airflow
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    PYTHONPATH: /opt/airflow/project
+    DATABASE_URL: postgresql+psycopg2://postgres:${MACHINE_HEALTH_DB_PASSWORD:?Copy .env.example to .env and fill it in}@host.docker.internal:5432/machine_health
+  volumes:
+    - ./dags:/opt/airflow/dags:ro
+    - ./etl:/opt/airflow/project/etl:ro
+    - ./models:/opt/airflow/project/models:ro
+    - ./sql:/opt/airflow/project/sql:ro
+    - ./data/raw:/opt/airflow/data/raw:ro
+    - airflow-logs:/opt/airflow/logs
+    - staging:/opt/airflow/staging
+  extra_hosts:
+    # Docker Desktop knows this name already; Linux needs to be told.
+    - "host.docker.internal:host-gateway"
+
+x-wait-for-init: &wait-for-init
+  airflow-db:
+    condition: service_healthy
+  airflow-init:
+    condition: service_completed_successfully
+
+services:
+  airflow-db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "airflow"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # Runs once: prepares the database, the login and the shared folders.
+  airflow-init:
+    <<: *airflow-common
+    user: "0:0"
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - chown -R 50000:0 /opt/airflow/logs /opt/airflow/staging && /entrypoint airflow version
+    environment:
+      <<: *airflow-env
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: airflow
+      _AIRFLOW_WWW_USER_PASSWORD: airflow
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+
+  airflow-apiserver:
+    <<: *airflow-common
+    command: api-server
+    ports:
+      - "127.0.0.1:8080:8080"  # reachable from this PC only
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    depends_on: *wait-for-init
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
+    restart: unless-stopped
+    depends_on:
+      <<: *wait-for-init
+      airflow-apiserver:
+        condition: service_healthy
+
+  airflow-dag-processor:
+    <<: *airflow-common
+    command: dag-processor
+    restart: unless-stopped
+    depends_on: *wait-for-init
+
+volumes:
+  airflow-db:
+  airflow-logs:
+  staging:

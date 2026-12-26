@@ -1,0 +1,2 @@
+# The Dockerfile copies nothing, so send Docker nothing.
+*

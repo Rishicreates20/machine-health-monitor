@@ -1,0 +1,77 @@
+table Predictions
+	lineageTag: 320ab2a2-54c4-5943-8433-9789297c8353
+
+	measure 'Predicted RUL' = AVERAGE(Predictions[Predicted value])
+		formatString: 0.0
+		lineageTag: 6ddffba4-50af-5264-b11c-0377c732c362
+
+	measure 'True RUL' = AVERAGE(Predictions[True value])
+		formatString: 0
+		lineageTag: 1152ace7-add1-5130-b988-3d208390fca2
+
+	column Engine
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5eb0840a-b492-5e05-a233-45bde9412c9c
+		summarizeBy: none
+		sourceColumn: Engine
+
+	column Model
+		dataType: string
+		lineageTag: 55eb18ca-c3c6-5ae5-b379-42d824da2e76
+		summarizeBy: none
+		sourceColumn: Model
+
+	column 'Predicted value'
+		dataType: double
+		isHidden
+		formatString: 0.0
+		lineageTag: 5276354d-d506-5813-a790-779fed72bd3f
+		summarizeBy: none
+		sourceColumn: Predicted value
+
+	column 'True value'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: dc38df86-d6af-55ba-8db5-aa24dc2f023f
+		summarizeBy: none
+		sourceColumn: True value
+
+	column 'Risk band'
+		dataType: string
+		lineageTag: cdba7638-a134-56dd-a675-39a42434d075
+		summarizeBy: none
+		sourceColumn: Risk band
+
+	column Error
+		dataType: double
+		formatString: 0.0
+		lineageTag: 1fff043b-d657-514e-b8f2-3d28c9bd384a
+		summarizeBy: none
+		sourceColumn: Error
+
+	column Selected
+		dataType: boolean
+		lineageTag: 7aa8c303-37fd-55cb-ab38-9757b4ff0e09
+		summarizeBy: none
+		sourceColumn: Selected
+
+	column 'Run date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 67f888d7-783c-5e2d-a472-f34636316999
+		summarizeBy: none
+		sourceColumn: Run date
+
+	partition Predictions = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema = "public", Item = "latest_predictions"]}[Data],
+				    Renamed = Table.RenameColumns(View, {{"engine_id", "Engine"}, {"model", "Model"}, {"predicted_rul", "Predicted value"}, {"true_rul", "True value"}, {"risk_band", "Risk band"}, {"error", "Error"}, {"is_selected", "Selected"}, {"run_date", "Run date"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Engine", Int64.Type}, {"Model", type text}, {"Predicted value", type number}, {"True value", Int64.Type}, {"Risk band", type text}, {"Error", type number}, {"Selected", type logical}, {"Run date", type date}})
+				in
+				    Typed

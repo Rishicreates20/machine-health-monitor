@@ -1,0 +1,12 @@
+relationship 253c5687-4907-5707-961f-634898558a3a
+	fromColumn: 'Engine detail'.Engine
+	toColumn: Fleet.Engine
+
+relationship ca22ca6f-d82b-5c6f-b5ca-55dcdabfa928
+	fromColumn: Predictions.Engine
+	toColumn: Fleet.Engine
+
+relationship f63dcb2a-e59e-5997-a552-9bcb9b253635
+	fromColumn: Predictions.Model
+	toColumn: Models.Model
+

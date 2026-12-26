@@ -1,0 +1,78 @@
+table Models
+	lineageTag: 9f522fd6-c267-5139-97f3-6770513e05eb
+
+	measure 'Validation RMSE' = AVERAGE(Models[Validation RMSE value])
+		formatString: 0.00
+		lineageTag: 8e6179b4-715f-5077-89de-c86da55a319b
+
+	measure 'Test RMSE' = AVERAGE(Models[Test RMSE value])
+		formatString: 0.00
+		lineageTag: dec82b4d-0e1f-5780-b956-1c88a75f7b49
+
+	measure 'Test MAE' = AVERAGE(Models[Test MAE value])
+		formatString: 0.00
+		lineageTag: 3069e49d-5d47-5501-9fa8-cc83938488f2
+
+	measure 'Selected model' = CALCULATE(SELECTEDVALUE(Models[Model]), Models[Selected] = TRUE())
+		lineageTag: da43c6e6-0edb-5282-8aa6-b5278c8e6915
+
+	column Model
+		dataType: string
+		isKey
+		lineageTag: c8f7467c-21f3-599c-830c-e060ce3eeae0
+		summarizeBy: none
+		sourceColumn: Model
+
+	column Settings
+		dataType: string
+		lineageTag: 097108d5-dcf5-58c1-b9af-f8ed73c605a6
+		summarizeBy: none
+		sourceColumn: Settings
+
+	column 'Validation RMSE value'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 759d4728-52ac-5b3f-afa4-5c5d4dce4827
+		summarizeBy: none
+		sourceColumn: Validation RMSE value
+
+	column 'Test RMSE value'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 5af4fe09-89b8-5428-8f48-2c5cdc846480
+		summarizeBy: none
+		sourceColumn: Test RMSE value
+
+	column 'Test MAE value'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: a35e9b56-019d-564c-a026-4f449b7eb050
+		summarizeBy: none
+		sourceColumn: Test MAE value
+
+	column Selected
+		dataType: boolean
+		lineageTag: fd6bc9e4-177f-5b84-945b-c5dd3b702249
+		summarizeBy: none
+		sourceColumn: Selected
+
+	column 'Run date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: bfc6bd13-912d-5de3-81c9-9cf104049b02
+		summarizeBy: none
+		sourceColumn: Run date
+
+	partition Models = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema = "public", Item = "latest_metrics"]}[Data],
+				    Renamed = Table.RenameColumns(View, {{"model", "Model"}, {"settings", "Settings"}, {"validation_rmse", "Validation RMSE value"}, {"test_rmse", "Test RMSE value"}, {"test_mae", "Test MAE value"}, {"is_selected", "Selected"}, {"run_date", "Run date"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Model", type text}, {"Settings", type text}, {"Validation RMSE value", type number}, {"Test RMSE value", type number}, {"Test MAE value", type number}, {"Selected", type logical}, {"Run date", type date}})
+				in
+				    Typed
